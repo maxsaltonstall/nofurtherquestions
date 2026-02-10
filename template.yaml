@@ -1,0 +1,138 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Random Quote Web Application - Serverless Architecture
+
+Parameters:
+  DatadogApiKey:
+    Type: String
+    Description: Datadog API Key for telemetry
+    NoEcho: true
+  DatadogSite:
+    Type: String
+    Description: Datadog site (e.g., datadoghq.com, datadoghq.eu, us3.datadoghq.com)
+    Default: datadoghq.com
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 256  # Increased from 128MB for better CPU performance
+  Api:
+    Cors:
+      AllowMethods: "'GET,OPTIONS'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+
+Resources:
+  SpeakersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Speakers
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  TopicsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Topics
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  JournalistsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Journalists
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  PeriodicalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Periodicals
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  GetRandomQuoteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: datadog_lambda.handler.handler
+      Runtime: python3.9
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:464622532012:layer:Datadog-Python39:108
+        - !Sub arn:aws:lambda:${AWS::Region}:464622532012:layer:Datadog-Extension:65
+      Environment:
+        Variables:
+          SPEAKERS_TABLE: !Ref SpeakersTable
+          TOPICS_TABLE: !Ref TopicsTable
+          JOURNALISTS_TABLE: !Ref JournalistsTable
+          PERIODICALS_TABLE: !Ref PeriodicalsTable
+          DD_API_KEY: !Ref DatadogApiKey
+          DD_SITE: !Ref DatadogSite
+          DD_LAMBDA_HANDLER: lambda_function.lambda_handler
+          DD_TRACE_ENABLED: true
+          DD_LOGS_INJECTION: true
+          DD_SERVERLESS_LOGS_ENABLED: true
+          DD_CAPTURE_LAMBDA_PAYLOAD: true
+          DD_SERVICE: press-conference-generator
+          DD_ENV: prod
+          DD_VERSION: 2.0.0
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref SpeakersTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref TopicsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref JournalistsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref PeriodicalsTable
+      Events:
+        GetQuote:
+          Type: Api
+          Properties:
+            Path: /quote
+            Method: get
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/quote"
+
+  SpeakersTableName:
+    Description: "Speakers DynamoDB table name"
+    Value: !Ref SpeakersTable
+
+  TopicsTableName:
+    Description: "Topics DynamoDB table name"
+    Value: !Ref TopicsTable
+
+  JournalistsTableName:
+    Description: "Journalists DynamoDB table name"
+    Value: !Ref JournalistsTable
+
+  PeriodicalsTableName:
+    Description: "Periodicals DynamoDB table name"
+    Value: !Ref PeriodicalsTable
+
+  FunctionName:
+    Description: "Lambda function name"
+    Value: !Ref GetRandomQuoteFunction

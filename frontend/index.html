@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate absurd press conferences with random speakers, topics, journalists, and periodicals">
+    <title>Press Conference Generator</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Datadog RUM SDK -->
+    <script>
+        // Replace with your actual Datadog credentials
+        window.DD_RUM_CONFIG = {
+            applicationId: 'YOUR_DD_APPLICATION_ID',
+            clientToken: 'YOUR_DD_CLIENT_TOKEN',
+            site: 'datadoghq.com', // or datadoghq.eu, us3.datadoghq.com, etc.
+            service: 'press-conference-generator-frontend',
+            env: 'prod',
+            version: '1.0.0',
+            sessionSampleRate: 100,
+            sessionReplaySampleRate: 20,
+            trackUserInteractions: true,
+            trackResources: true,
+            trackLongTasks: true,
+            defaultPrivacyLevel: 'mask-user-input'
+        };
+    </script>
+    <script src="https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js" type="text/javascript"></script>
+    <script>
+        if (window.DD_RUM_CONFIG.applicationId !== 'YOUR_DD_APPLICATION_ID') {
+            window.DD_RUM && window.DD_RUM.init({
+                applicationId: window.DD_RUM_CONFIG.applicationId,
+                clientToken: window.DD_RUM_CONFIG.clientToken,
+                site: window.DD_RUM_CONFIG.site,
+                service: window.DD_RUM_CONFIG.service,
+                env: window.DD_RUM_CONFIG.env,
+                version: window.DD_RUM_CONFIG.version,
+                sessionSampleRate: window.DD_RUM_CONFIG.sessionSampleRate,
+                sessionReplaySampleRate: window.DD_RUM_CONFIG.sessionReplaySampleRate,
+                trackUserInteractions: window.DD_RUM_CONFIG.trackUserInteractions,
+                trackResources: window.DD_RUM_CONFIG.trackResources,
+                trackLongTasks: window.DD_RUM_CONFIG.trackLongTasks,
+                defaultPrivacyLevel: window.DD_RUM_CONFIG.defaultPrivacyLevel
+            });
+        }
+    </script>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Press Conference Generator</h1>
+            <p class="subtitle">Start with a speaker and topic, then everyone else picks a journalist</p>
+            <p class="tagline">A party game for 3+ players</p>
+
+            <div class="how-to-play-container">
+                <button class="help-button" aria-label="How to play">?</button>
+                <div class="how-to-play-tooltip">
+                    <h3>How to Play</h3>
+                    <ol>
+                        <li>Click "Generate" to create a press conference scenario</li>
+                        <li>One player becomes the <strong>Speaker</strong> with a <strong>Topic</strong> to address</li>
+                        <li>Everyone else picks a <strong>Journalist</strong> and a <strong>Periodical</strong> and asks oddball questions</li>
+                        <li>The Speaker tries to stay in character while answering absurd questions</li>
+                        <li>Try to make the Speaker break character or give up by saying "No further questions"</li>
+                        <li>Then pick a new player to become the Speaker and start a new round</li>
+                    </ol>
+                    <p class="tip">💡 Tip: The more unexpected the questions, the funnier it gets!</p>
+                </div>
+            </div>
+        </header>
+
+        <section class="quote-container">
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Generating press conference...</p>
+            </div>
+
+            <div id="error" class="error hidden">
+                <p class="error-message"></p>
+                <button onclick="loadPressConference()" class="retry-button">Try Again</button>
+            </div>
+
+            <div id="press-conference-display" class="press-conference-display">
+                <div class="conference-item speaker-item">
+                    <span class="label">Speaker:</span>
+                    <span id="speaker-name" class="value"></span>
+                </div>
+
+                <div class="conference-item topic-item">
+                    <span class="label">Topic:</span>
+                    <span id="topic-name" class="value"></span>
+                </div>
+
+                <div class="conference-item journalist-item">
+                    <span class="label">Journalist:</span>
+                    <span id="journalist-name" class="value"></span>
+                </div>
+
+                <div class="conference-item periodical-item">
+                    <span class="label">Periodical:</span>
+                    <span id="periodical-name" class="value"></span>
+                </div>
+            </div>
+        </section>
+
+        <button id="new-conference-btn" class="new-quote-btn">
+            Next Conference
+        </button>
+
+        <footer>
+            <p>Powered by AWS Serverless + Datadog</p>
+        </footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
